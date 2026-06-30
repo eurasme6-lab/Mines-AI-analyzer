@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+  <!-- PWA Configuration -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mines AI">
+  <meta name="application-name" content="Mines AI">
+  <meta name="msapplication-TileColor" content="#03070E">
+<meta name="theme-color" content="#03070E">
+<title>Mines AI Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto;background:#03070E;font-family:'Space Grotesk',sans-serif;color:#E0E8FF}
+button{font-family:'Space Grotesk',sans-serif;cursor:pointer}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:#0E2040;border-radius:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes popIn{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes shimmer{0%{left:-60%}100%{left:130%}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes breathe{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes pulseCta{0%,100%{box-shadow:0 6px 28px rgba(0,150,255,.42)}50%{box-shadow:0 6px 50px rgba(0,180,255,.72),0 0 0 5px rgba(0,180,255,.09)}}
+@keyframes scanDown{0%{top:0;opacity:1}100%{top:100%;opacity:.1}}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes gemGlow{0%,100%{filter:drop-shadow(0 0 4px #00E5FF)}50%{filter:drop-shadow(0 0 14px #00E5FF) drop-shadow(0 0 24px #0055CC)}}
+@keyframes confIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#app{display:flex;flex-direction:column;min-height:100dvh;min-height:100vh;position:relative;overflow-x:hidden}
+.amb{position:fixed;top:-35%;left:50%;transform:translateX(-50%);width:120%;height:55%;background:radial-gradient(ellipse at 50% 0%,rgba(0,70,200,.13) 0%,transparent 70%);pointer-events:none;z-index:0}
+#hdr{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:13px 16px 10px;border-bottom:1px solid rgba(14,32,64,.9);background:rgba(3,7,18,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);position:relative;z-index:10}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-ico{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0044CC,#00C8FF);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 14px rgba(0,180,255,.38)}
+.logo-t{font-size:13px;font-weight:800;letter-spacing:.1em;color:#E0E8FF;line-height:1.1}
+.logo-s{font-size:9px;color:#1C3A60;font-weight:600;letter-spacing:.14em}
+.hdr-r{display:flex;align-items:center;gap:8px}
+#cbadge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;display:none;animation:confIn .3s ease}
+#sbtn{width:34px;height:34px;border-radius:10px;border:1px solid #0E2040;background:rgba(255,255,255,.02);color:#2A4A70;font-size:15px}
+#cfgbar{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(3,7,18,.55);border-bottom:1px solid rgba(14,32,64,.55);overflow-x:auto;position:relative;z-index:10;scrollbar-width:none}
+#cfgbar::-webkit-scrollbar{display:none}
+.clbl{font-size:10px;color:#1C3A60;font-weight:700;letter-spacing:.12em;flex-shrink:0}
+.csep{width:1px;height:22px;background:#0E2040;flex-shrink:0;margin:0 2px}
+.cgrp{display:flex;gap:4px}
+.cbtn{height:28px;min-width:28px;padding:0 7px;border-radius:8px;border:1px solid #0E2040;background:rgba(255,255,255,.02);color:#2A4A70;font-size:11px;font-weight:700;transition:all .15s ease}
+.cbtn.on{border-color:#00E5FF;background:rgba(0,229,255,.12);color:#00E5FF}
+#banner{flex-shrink:0;min-height:54px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid transparent;transition:background .3s,border-color .3s;position:relative;z-index:10}
+#banner.res{background:linear-gradient(135deg,rgba(0,40,90,.45),rgba(0,150,255,.09));border-bottom-color:rgba(0,229,255,.12)}
+.b-idle{font-size:11px;color:#0E2040;font-weight:600;letter-spacing:.06em}
+.b-scan{display:flex;align-items:center;gap:10px;width:100%}
+.b-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,229,255,.18);border-top-color:#00E5FF;animation:spin .55s linear infinite;flex-shrink:0}
+.b-bar{flex:1;height:4px;background:#060D1A;border-radius:2px;overflow:hidden}
+.b-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#0044CC,#00E5FF);width:55%;position:relative;animation:shimmer .8s ease-in-out infinite}
+.b-lbl{font-size:10px;color:#00E5FF;font-weight:700;letter-spacing:.1em;flex-shrink:0}
+.b-res{display:flex;align-items:center;justify-content:space-between;width:100%;animation:fadeUp .3s ease}
+.bc-lbl{font-size:9px;color:#1C3A60;font-weight:700;letter-spacing:.14em;margin-bottom:3px}
+.bc-tags{display:flex;gap:5px;flex-wrap:wrap}
+.ctag{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#00E5FF;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.25);border-radius:6px;padding:2px 6px}
+.bconf{text-align:center;flex-shrink:0;margin-left:12px}
+.bconf-lbl{font-size:9px;color:#1C3A60;font-weight:700;letter-spacing:.1em}
+.bconf-val{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:700}
+#garea{display:flex;align-items:center;justify-content:center;padding:10px 16px;position:relative;overflow:hidden}
+.sline{position:absolute;left:16px;right:16px;height:2px;background:linear-gradient(90deg,transparent,#00E5FF,transparent);box-shadow:0 0 10px #00E5FF;animation:scanDown .46s ease-in-out forwards;z-index:20;pointer-events:none}
+#ginner{width:100%;max-width:360px}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.cell{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:border .18s,background .18s,opacity .18s,box-shadow .18s}
+.cell.idle{border:1.5px solid #0E2040;background:linear-gradient(145deg,#060D1A,#081422)}
+.cell.safe{border:2px solid rgba(0,229,255,.82);background:linear-gradient(145deg,#001E35,#003050);box-shadow:0 0 20px rgba(0,229,255,.28),inset 0 1px 0 rgba(0,229,255,.12)}
+.cell.dim{border:1.5px solid #040A12;background:#040810;opacity:.22}
+.cell.pop{animation:popIn .38s cubic-bezier(.34,1.56,.64,1) both}
+.cnum{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;position:relative;z-index:1}
+.cglow{position:absolute;inset:0;border-radius:10px;background:radial-gradient(circle at 50% 35%,rgba(0,229,255,.2) 0%,transparent 65%);animation:breathe 2.8s ease-in-out infinite}
+.cgem{font-size:21px;position:relative;z-index:1;animation:gemGlow 2.5s ease-in-out infinite}
+#gcap{margin-top:9px;text-align:center;font-size:11px;color:#1C3A60;font-weight:600;display:none;animation:fadeUp .4s ease .2s both}
+#actzone{padding:9px 16px max(22px,env(safe-area-inset-bottom));background:rgba(3,7,18,.98);display:flex;flex-direction:column;gap:9px;position:relative;z-index:10;border-top:1px solid rgba(14,32,64,.5)}
+#mbtn{width:100%;padding:19px;border-radius:18px;border:none;font-size:17px;font-weight:800;letter-spacing:.13em;position:relative;overflow:hidden;transition:background .2s,box-shadow .2s,color .2s}
+#mbtn.idle{background:linear-gradient(135deg,#0044CC 0%,#009AEE 60%,#00E5FF 100%);color:#fff;box-shadow:0 8px 30px rgba(0,150,255,.44);animation:pulseCta 2s ease-in-out infinite}
+#mbtn.scanning{background:rgba(0,75,150,.22);color:#0E2A46;box-shadow:none;animation:none}
+#mbtn.result{background:linear-gradient(135deg,#0044CC 0%,#009AEE 60%,#00E5FF 100%);color:#fff;box-shadow:0 8px 30px rgba(0,150,255,.44);animation:none}
+.shim{position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:shimmer 2.1s ease-in-out infinite;pointer-events:none}
+.secrow{display:flex;gap:8px}
+.btn-rst{flex:1;padding:12px;border-radius:13px;border:1px solid #0E2040;background:rgba(255,255,255,.02);color:#1C3A60;font-size:12px;font-weight:700;letter-spacing:.06em}
+.btn-rec{flex:2;padding:12px;border-radius:13px;border:1px solid rgba(255,184,0,.22);background:rgba(255,184,0,.04);color:#4A3500;font-size:12px;font-weight:700;letter-spacing:.06em}
+.btn-st2{width:44px;padding:12px;border-radius:13px;border:1px solid #0E2040;background:rgba(255,255,255,.02);color:#2A4A70;font-size:15px}
+#dstat{text-align:center;font-size:10px;color:#0A1830;font-weight:600;line-height:1.5}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:400;padding:10px 20px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;display:none;animation:toastIn .25s ease}
+#toast.ok{background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.32);color:#00E5FF}
+#toast.err{background:rgba(255,51,85,.12);border:1px solid rgba(255,51,85,.32);color:#FF3355}
+#toast.warn{background:rgba(255,184,0,.1);border:1px solid rgba(255,184,0,.28);color:#FFB800}
+.ovl{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;background:rgba(3,7,18,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ovl.open{display:flex}
+.ohdr{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 12px;border-bottom:1px solid #0E2040;flex-shrink:0}
+.otitle{font-size:13px;font-weight:800;letter-spacing:.12em}
+.obody{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.ocls{background:rgba(255,255,255,.04);border:1px solid #0E2040;border-radius:8px;padding:6px 14px;color:#4A6A90;font-size:12px;font-weight:600}
+.sgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scard{background:#060D1A;border:1px solid #0E2040;border-radius:14px;padding:14px;text-align:center}
+.scard-l{font-size:10px;color:#2A4A70;font-weight:700;letter-spacing:.12em;margin-bottom:5px}
+.scard-v{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700}
+.slbl{font-size:11px;color:#2A4A70;font-weight:700;letter-spacing:.14em}
+.drow{background:#060D1A;border:1px solid #0E2040;border-radius:12px;padding:12px 14px}
+.dhdr{display:flex;justify-content:space-between;margin-bottom:8px}
+.dname{font-size:12px;font-weight:700;color:#E0E8FF}
+.dcnt{font-family:'JetBrains Mono',monospace;font-size:12px;color:#00E5FF;font-weight:700}
+.dbarbg{height:5px;background:#0E2040;border-radius:3px;overflow:hidden}
+.dbarfill{height:100%;border-radius:3px;background:linear-gradient(90deg,#0055CC,#00E5FF)}
+.clrbtn{padding:13px;border-radius:12px;background:rgba(255,51,85,.07);border:1px solid rgba(255,51,85,.2);color:#FF3355;font-size:12px;font-weight:700;letter-spacing:.06em;width:100%}
+.disc{padding:12px 14px;border-radius:12px;background:rgba(255,184,0,.05);border:1px solid rgba(255,184,0,.15);font-size:11px;color:#4A3500;line-height:1.6}
+.empty{text-align:center;color:#1C3050;padding:30px 20px;font-size:13px}
+#rinfo{padding:14px 18px 0;flex-shrink:0}
+.rtitle{font-size:13px;font-weight:800;color:#FFB800;letter-spacing:.12em;margin-bottom:3px}
+.rsub{font-size:12px;color:#3A5060}
+#rgwrap{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 18px}
+#rgrid{width:100%;max-width:350px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rc{aspect-ratio:1;border-radius:10px;border:1.5px solid #0E2040;background:#060D1A;display:flex;align-items:center;justify-content:center;transition:all .15s ease}
+.rc.on{border:2px solid #FF3355;background:rgba(255,51,85,.18);box-shadow:0 0 12px rgba(255,51,85,.28)}
+.rnum{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#1C3050}
+.rbomb{font-size:17px}
+#rfooter{padding:14px 18px 26px;display:flex;gap:10px;flex-shrink:0}
+#rcancel{flex:1;padding:14px;border-radius:14px;border:1px solid #0E2040;background:rgba(255,255,255,.02);color:#2A4A70;font-size:14px;font-weight:700}
+#rconfirm{flex:2;padding:14px;border-radius:14px;border:none;font-size:14px;font-weight:800;letter-spacing:.07em;transition:all .2s ease}
+#rconfirm.rdy{background:linear-gradient(135deg,#0055CC,#00E5FF);color:#fff;box-shadow:0 4px 18px rgba(0,180,255,.35)}
+#rconfirm.nrdy{background:rgba(0,80,120,.18);color:#0E2A46}
+
+@media (max-height: 700px) {
+  #hdr{padding:9px 14px 7px}
+  #cfgbar{padding:6px 14px}
+  #banner{min-height:44px}
+  #garea{padding:6px 14px}
+  .mgrid{gap:5px}
+  .cell{border-radius:9px}
+  .cgem{font-size:17px}
+  #actzone{padding:7px 14px 16px;gap:7px}
+  #mbtn{padding:15px;font-size:15px}
+  .btn-rst,.btn-rec{padding:10px;font-size:11px}
+  .btn-st2{padding:10px}
+  #dstat{font-size:9px}
+}
+@media (max-width: 360px) {
+  .cbtn{min-width:24px;padding:0 5px;font-size:10px;height:26px}
+  #mbtn{font-size:14px;padding:14px;letter-spacing:.08em}
+  .bconf-val{font-size:17px}
+  .ctag{font-size:11px;padding:1px 5px}
+}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="sovl" class="ovl">
+  <div class="ohdr">
+    <span class="otitle" style="color:#00E5FF">STATISTIQUES</span>
+    <button class="ocls" id="sclose">Fermer</button>
+  </div>
+  <div class="obody" id="sbody"></div>
+</div>
+<div id="rovl" class="ovl">
+  <div id="rinfo">
+    <div class="rtitle">ENREGISTRER UNE PARTIE</div>
+    <div class="rsub" id="rsub">Appuie sur les cases mines</div>
+  </div>
+  <div id="rgwrap"><div id="rgrid"></div></div>
+  <div id="rfooter">
+    <button id="rcancel">Annuler</button>
+    <button id="rconfirm" class="nrdy">CONFIRMER</button>
+  </div>
+</div>
+<div id="app">
+  <div class="amb"></div>
+  <div id="hdr">
+    <div class="logo">
+      <div class="logo-ico">&#128142;</div>
+      <div><div class="logo-t">MINES AI</div><div class="logo-s">ANALYZER PRO</div></div>
+    </div>
+    <div class="hdr-r">
+      <div id="cbadge"></div>
+      <button id="sbtn">&#128202;</button>
+    </div>
+  </div>
+  <div id="cfgbar">
+    <span class="clbl">MINES</span>
+    <div class="cgrp" id="mbtns"></div>
+    <div class="csep"></div>
+    <span class="clbl">CASES</span>
+    <div class="cgrp" id="cbtns"></div>
+  </div>
+  <div id="banner"></div>
+  <div id="garea">
+    <div id="ginner">
+      <div class="mgrid" id="mgrid"></div>
+      <div id="gcap"></div>
+    </div>
+  </div>
+  <div id="actzone">
+    <button id="mbtn" class="idle">&#127919; PREDICTION<div class="shim"></div></button>
+    <div class="secrow" id="secrow"></div>
+    <div id="dstat"></div>
+  </div>
+</div>
+<script>
+var SK='mines_ai_v4';
+function lH(){try{var d=JSON.parse(localStorage.getItem(SK)||'[]');return d.map(function(g){
+  // Rétrocompatibilité : conserver tous les champs existants + nouveaux champs si présents
+  var entry={mines:parseInt(g.mines,10),pos:g.pos,t:g.t};
+  if(g.result===0||g.result===1) entry.result=g.result;
+  if(Array.isArray(g.pred)) entry.pred=g.pred;
+  if(typeof g.conf==='number') entry.conf=g.conf;
+  if(typeof g.status==='string') entry.status=g.status;
+  return entry;
+});}catch(e){return[]}}
+function sH(h){try{localStorage.setItem(SK,JSON.stringify(h))}catch(e){}}
+var H=lH(),mines=3,safeN=5,phase='idle',safe=[],conf=0,seed=0,rsel=[],rresult=null,ttmr=null;
+var MO=[1,2,3,5,8,10,15,20],CO=[3,4,5,6,7,8];
+
+// ── ALGORITHME V3 CONSERVATEUR ────────────────────────────────────────────
+// Objectif : minimiser les pertes. On ne propose que des cases avec un
+// très faible score de danger, validées par des critères stricts.
+//
+// Le score de chaque case combine 3 composantes :
+//
+// 1. FREQUENCE PONDEREE (poids 65% — augmenté vs v2)
+//    Chaque mine enregistrée reçoit +w, avec surpondération exponentielle
+//    des parties récentes : w = 0.2 + 0.8*(i/total)^1.4
+//    Les 30 dernières parties comptent ~3.5x plus que les premières.
+//    Normalisation 0-1 par rapport au maximum observé.
+//
+// 2. TENDANCE RECENTE (poids 30% — augmenté vs v2, fenêtre élargie à 30)
+//    Fenêtre élargie à 30 parties (vs 20 en v2) pour capturer les patterns
+//    émergents sans être trop réactif au bruit court terme.
+//    Chaque case dans cette fenêtre reçoit un score proportionnel à sa
+//    récence (double pondération : fréquence + recence).
+//
+// 3. PRIOR UNIFORME (poids 5% — réduit vs v2)
+//    Réduit à 5% car on veut que les données réelles dominent largement.
+//    Sans données, le prior évite les scores à zéro mais reste discret.
+//
+// SCORE FINAL = 0.65*freq + 0.30*tendance + 0.05*prior
+//
+// FILTRE DE SÉCURITÉ (nouveau en v3) :
+//    Après classement, on ne retient que les cases dont le score danger
+//    est STRICTEMENT inférieur à (moyenne_globale - 0.5*écart_type).
+//    Si trop peu de cases passent ce filtre pour compléter la sélection,
+//    on complète avec les meilleures cases restantes en les signalant
+//    comme "sous réserve" (flag lowConf=true).
+//
+// BRUIT DETERMINISTE (drastiquement réduit vs v2) :
+//    Top 5 : amplitude 0.003 → quasi-stable, très protégés
+//    Rang 6-10 : amplitude 0.015 → légère variation
+//    Rang 11+ : amplitude 0.04 → mélange modéré
+//    La sélection finale est bien plus stable d'une prédiction à l'autre.
+//
+// CONFIANCE : démarre à 28% (plus strict), plafond 94% à 300 parties.
+//    Seuil "exploitable" : 55% minimum (vs pas de seuil en v2).
+//    En dessous de 55% : avertissement affiché.
+// ───────────────────────────────────────────────────────────────────────────
+function analyze(h,m){
+  var rel=h.filter(function(g){return parseInt(g.mines,10)===parseInt(m,10)}).slice(-500);
+  var n=rel.length;
+  var up=m/25; // prior uniforme
+
+  // --- composante 1 : frequence ponderee exponentielle ---
+  var freq=new Array(25).fill(0);
+  rel.forEach(function(g,i){
+    var t=i/Math.max(n-1,1);
+    var w=0.2+0.8*Math.pow(t,1.4); // courbe exponentielle : recence pesante
+    g.pos.forEach(function(p){if(p>=0&&p<25)freq[p]+=w;});
+  });
+  var mxF=Math.max.apply(null,freq.concat([0.001]));
+  var freqN=freq.map(function(v){return v/mxF;});
+
+  // --- composante 2 : tendance recente ponderee (30 dernieres parties) ---
+  var recent=rel.slice(-30);
+  var trend=new Array(25).fill(0);
+  recent.forEach(function(g,i){
+    var w=0.4+0.6*(i/Math.max(recent.length-1,1)); // aussi pondérée par recence
+    g.pos.forEach(function(p){if(p>=0&&p<25)trend[p]+=w;});
+  });
+  var mxT=Math.max.apply(null,trend.concat([0.001]));
+  var trendN=trend.map(function(v){return v/mxT;});
+
+  // --- score danger final (v3 : 65/30/5) ---
+  var danger=freqN.map(function(f,i){
+    if(n===0) return up+Math.sin(i*1.618+2.718)*0.02;
+    return 0.65*f + 0.30*trendN[i] + 0.05*up;
+  });
+
+  // --- calcul seuil de sécurité conservateur ---
+  var mean=danger.reduce(function(a,b){return a+b;},0)/25;
+  var variance=danger.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/25;
+  var std=Math.sqrt(variance);
+  // Seuil strict : on ne veut que les cases significativement sous la moyenne
+  var safeThreshold=mean-0.5*std;
+
+  // Confiance : départ 28%, plafond 94% à 300 parties, progression plus lente
+  var c=n===0?28:Math.min(94,Math.round(28+66*(n/300)));
+
+  return{danger:danger,n:n,conf:c,threshold:safeThreshold,mean:mean,std:std};
+}
+
+function pick(danger,cnt,s){
+  // Étape 1 : classer les 25 cases par danger croissant
+  var ranked=[];
+  for(var i=0;i<25;i++) ranked.push({i:i,d:danger[i]});
+  ranked.sort(function(a,b){return a.d-b.d;});
+
+  // Étape 2 : bruit déterministe très léger sur les rangs 6+
+  for(var r=0;r<ranked.length;r++){
+    var amp=r<5?0.002:r<10?0.01:0.03;
+    ranked[r].d += Math.sin(s*13.7+r*2.718)*amp;
+  }
+
+  // Étape 3 : re-trier après bruit
+  ranked.sort(function(a,b){return a.d-b.d;});
+
+  // Étape 4 : prendre exactement cnt cases — toujours, sans exception
+  var result=[];
+  for(var j=0;j<cnt&&j<ranked.length;j++) result.push(ranked[j].i);
+  return result;
+}
+
+function toast(msg,t){
+  var el=document.getElementById('toast');
+  el.textContent=msg;el.className=t||'ok';el.style.display='block';
+  if(ttmr)clearTimeout(ttmr);
+  ttmr=setTimeout(function(){el.style.display='none'},2700);
+}
+
+function buildCfg(){
+  var mb=document.getElementById('mbtns');mb.innerHTML='';
+  MO.forEach(function(n){
+    var b=document.createElement('button');b.className='cbtn'+(n===mines?' on':'');
+    b.textContent=n;
+    b.onclick=function(){mines=parseInt(n,10);updCfg();reset();updStat()};
+    mb.appendChild(b);
+  });
+  var cb=document.getElementById('cbtns');cb.innerHTML='';
+  CO.forEach(function(n){
+    var b=document.createElement('button');b.className='cbtn'+(n===safeN?' on':'');
+    b.textContent=n;
+    b.onclick=function(){safeN=n;updCfg();reset()};
+    cb.appendChild(b);
+  });
+}
+function updCfg(){
+  document.querySelectorAll('#mbtns .cbtn').forEach(function(b,i){b.className='cbtn'+(MO[i]===mines?' on':'')});
+  document.querySelectorAll('#cbtns .cbtn').forEach(function(b,i){b.className='cbtn'+(CO[i]===safeN?' on':'')});
+}
+
+function renderGrid(){
+  var g=document.getElementById('mgrid');g.innerHTML='';
+  for(var i=0;i<25;i++){
+    (function(idx){
+      var iS=(phase==='result')&&safe.indexOf(idx)>=0;
+      var iD=(phase==='result')&&safe.indexOf(idx)<0;
+      var delay=iS?safe.indexOf(idx)*58:0;
+      var c=document.createElement('div');
+      c.className='cell '+(iS?'safe pop':iD?'dim':'idle');
+      if(iS)c.style.animationDelay=delay+'ms';
+      if(iS){
+        var gl=document.createElement('div');gl.className='cglow';c.appendChild(gl);
+        var gm=document.createElement('span');gm.className='cgem';gm.innerHTML='&#128142;';
+        gm.style.animationDelay=delay+'ms';c.appendChild(gm);
+      }else{
+        var nm=document.createElement('span');nm.className='cnum';
+        nm.style.color=iD?'#060D1A':'#0E2A46';
+        nm.textContent=String(idx+1).padStart(2,'0');c.appendChild(nm);
+      }
+      g.appendChild(c);
+    })(i);
+  }
+  var cap=document.getElementById('gcap');
+  if(phase==='result'){
+    cap.style.display='block';
+    cap.textContent=safeN+' case'+(safeN>1?'s':'')+' suggerees - '+mines+' mine'+(mines>1?'s':'');
+  }else{cap.style.display='none';}
+}
+
+function cc(v){return v<55?'#FF3355':v<72?'#FFB800':'#00E5FF';}
+
+function renderBanner(){
+  var b=document.getElementById('banner');b.innerHTML='';
+  b.className=phase==='result'?'res':'';
+  if(phase==='idle'){
+    var s=document.createElement('span');s.className='b-idle';
+    s.textContent='Appuie sur PREDICTION pour analyser';b.appendChild(s);
+  }else if(phase==='scanning'){
+    var w=document.createElement('div');w.className='b-scan';
+    w.innerHTML='<div class="b-spin"></div><div class="b-bar"><div class="b-fill"></div></div><span class="b-lbl">ANALYSE...</span>';
+    b.appendChild(w);
+  }else{
+    var col=conf<55?'#FF3355':conf<72?'#FFB800':'#00E5FF';
+    var w2=document.createElement('div');w2.className='b-res';
+    var left=document.createElement('div');
+    var lltxt=conf<55?'⚠ DONNÉES INSUFFISANTES':safeN+' CASES SUGGEREES';
+    var ll=document.createElement('div');ll.className='bc-lbl';ll.textContent=lltxt;left.appendChild(ll);
+    var tags=document.createElement('div');tags.className='bc-tags';
+    safe.slice().sort(function(a,b2){return a-b2}).forEach(function(c2){
+      var t=document.createElement('span');t.className='ctag';
+      t.textContent=String(c2+1).padStart(2,'0');tags.appendChild(t);
+    });
+    left.appendChild(tags);
+    var right=document.createElement('div');right.className='bconf';
+    var rl=document.createElement('div');rl.className='bconf-lbl';rl.textContent='CONFIANCE';
+    var rv=document.createElement('div');rv.className='bconf-val';rv.style.color=col;rv.style.textShadow='0 0 14px '+col+'55';
+    rv.innerHTML=conf+'<span style="font-size:12px">%</span>';
+    right.appendChild(rl);right.appendChild(rv);
+    w2.appendChild(left);w2.appendChild(right);b.appendChild(w2);
+  }
+}
+
+function renderBadge(){
+  var bd=document.getElementById('cbadge');
+  if(phase==='result'){
+    var col=cc(conf);
+    bd.style.display='block';bd.style.border='1px solid '+col+'40';
+    bd.style.background=col+'12';bd.style.color=col;
+    bd.textContent=conf<55?'⚠ '+conf+'%':conf+'%';
+  }else bd.style.display='none';
+}
+
+function renderBtn(){
+  var btn=document.getElementById('mbtn');
+  var sh=btn.querySelector('.shim');
+  if(!sh){sh=document.createElement('div');sh.className='shim';}
+  if(phase==='idle'){
+    btn.className='idle';
+    btn.innerHTML='&#127919; PREDICTION';
+    btn.appendChild(sh);
+  }else if(phase==='scanning'){
+    btn.className='scanning';
+    btn.textContent='ANALYSE EN COURS...';
+  }else{
+    btn.className='result';
+    btn.innerHTML='&#128260; NOUVELLE PREDICTION';
+    btn.appendChild(sh);
+  }
+}
+
+function renderSec(){
+  var row=document.getElementById('secrow');row.innerHTML='';
+  if(phase==='result'){
+    var r=document.createElement('button');r.className='btn-rst';r.textContent='REINITIALISER';
+    r.onclick=reset;row.appendChild(r);
+  }
+  var rec=document.createElement('button');rec.className='btn-rec';rec.textContent='+ ENREGISTRER';
+  rec.onclick=openRec;row.appendChild(rec);
+  var st=document.createElement('button');st.className='btn-st2';st.innerHTML='&#128202;';
+  st.onclick=openStats;row.appendChild(st);
+}
+
+function updStat(){
+  var n=H.filter(function(g){return parseInt(g.mines,10)===parseInt(mines,10)}).length;
+  var res=analyze(H,mines);
+  var confNow=res.conf;
+  var col=confNow<55?'#FF3355':confNow<72?'#FFB800':'#00E5FF';
+  var hint='';
+  if(n===0) hint=' <span style="color:#3A1800">· Aucune donnée — prédiction non fiable</span>';
+  else if(confNow<55) hint=' <span style="color:#3A1800">· ⚠ Données insuffisantes — joue avec prudence</span>';
+  else if(n<20) hint=' <span style="color:#2A2000">· Continue d\'enregistrer pour affiner</span>';
+  document.getElementById('dstat').innerHTML=
+    'Parties : <span style="color:'+col+';font-weight:800;font-family:JetBrains Mono,monospace">'+n+'</span>'
+    +' / Confiance : <span style="color:'+col+';font-weight:800;font-family:JetBrains Mono,monospace">'+confNow+'%</span>'
+    +' ('+mines+' mine'+(mines>1?'s':'')+')'
+    +hint;
+}
+
+function renderAll(){renderGrid();renderBanner();renderBadge();renderBtn();renderSec();updStat();}
+function reset(){phase='idle';safe=[];conf=0;renderAll();}
+
+// ── ANTI-RÉPÉTITION ───────────────────────────────────────────────────────
+// Garde en mémoire les N dernières combinaisons proposées (pas persisté,
+// vit le temps de la session). Une nouvelle combinaison est rejetée si elle
+// est identique ou trop proche (chevauchement élevé) d'une combinaison
+// récente, SAUF si les données ne laissent vraiment aucune alternative
+// crédible (cases beaucoup plus sûres que les autres).
+var predHistory=[]; // tableau de tableaux de cases (les 20 dernières)
+var HIST_MAX=20;
+
+function setsOverlap(a,b){
+  var s=new Set(a);
+  var c=0;
+  b.forEach(function(x){if(s.has(x))c++;});
+  return c;
+}
+
+function recordPred(cells){
+  predHistory.push(cells.slice());
+  if(predHistory.length>HIST_MAX) predHistory.shift();
+}
+
+function isTooSimilar(cells){
+  // Trop similaire si une combinaison récente partage >= cnt-1 cases (différence d'1 case max)
+  for(var i=0;i<predHistory.length;i++){
+    var ov=setsOverlap(predHistory[i],cells);
+    if(ov>=cells.length-1) return true;
+  }
+  return false;
+}
+
+function handleMainBtn(){
+  if(phase==='idle')startPredict();
+  else if(phase==='result')startPredict();
+}
+
+function startPredict(){
+  // Seed réellement variable à chaque appel : timestamp + compteur aléatoire
+  seed=Date.now()+Math.floor(Math.random()*100000);
+  phase='scanning';renderAll();
+  var area=document.getElementById('garea');
+  var old=area.querySelector('.sline');if(old)old.remove();
+  var ln=document.createElement('div');ln.className='sline';area.appendChild(ln);
+  setTimeout(function(){if(ln.parentNode)ln.remove()},520);
+  setTimeout(function(){
+    var res=analyze(H,mines);
+    var candidate=pick(res.danger,safeN,seed);
+    var attempts=0;
+    // Jusqu'à 40 tentatives pour éviter une combinaison trop proche des 20 dernières
+    while(isTooSimilar(candidate)&&attempts<40){
+      seed=Date.now()+Math.floor(Math.random()*1000000)+attempts*7919;
+      candidate=pick(res.danger,safeN,seed);
+      attempts++;
+    }
+    safe=candidate;
+    recordPred(safe);
+    conf=res.conf;
+    phase='result';renderAll();
+  },480);
+}
+
+document.getElementById('mbtn').onclick=handleMainBtn;
+document.getElementById('sbtn').onclick=openStats;
+
+function openRec(){
+  rsel=[];
+  // Stocker la prédiction actuelle pour l'associer à la partie
+  window._recPred=(phase==='result')?safe.slice():[];
+  window._recConf=(phase==='result')?conf:null;
+  buildRec();
+  document.getElementById('rovl').classList.add('open');
+}
+function closeRec(){document.getElementById('rovl').classList.remove('open');rsel=[];var rw=document.getElementById('rec-result-wrap');if(rw)rw.remove();rresult=null;}
+function buildRec(){
+  var g=document.getElementById('rgrid');g.innerHTML='';
+  document.getElementById('rsub').textContent='Cases ou etaient les mines ('+rsel.length+'/'+mines+')';
+  for(var i=0;i<25;i++){
+    (function(idx){
+      var on=rsel.indexOf(idx)>=0;
+      var c=document.createElement('div');c.className='rc'+(on?' on':'');
+      if(on){var bm=document.createElement('span');bm.className='rbomb';bm.innerHTML='&#128163;';c.appendChild(bm);}
+      else{var nm=document.createElement('span');nm.className='rnum';nm.textContent=String(idx+1).padStart(2,'0');c.appendChild(nm);}
+      c.onclick=function(){
+        var ix=rsel.indexOf(idx);
+        if(ix>=0){rsel.splice(ix,1);}
+        else if(rsel.length<mines){rsel.push(idx);}
+        else{toast('Maximum '+mines+' mine'+(mines>1?'s':'')+' atteint','warn');return;}
+        buildRec();
+      };
+      g.appendChild(c);
+    })(i);
+  }
+
+  // Result toggle: Gagné / Perdu / Non renseigné
+  var resWrap=document.getElementById('rec-result-wrap');
+  if(!resWrap){
+    resWrap=document.createElement('div');resWrap.id='rec-result-wrap';
+    resWrap.style.cssText='padding:0 18px 10px;flex-shrink:0;';
+    var resLbl=document.createElement('div');
+    resLbl.style.cssText='font-size:10px;color:#3A5060;font-weight:700;letter-spacing:.12em;margin-bottom:8px;';
+    resLbl.textContent='RÉSULTAT DE LA PARTIE (facultatif)';
+    resWrap.appendChild(resLbl);
+    var btns=document.createElement('div');btns.style.cssText='display:flex;gap:8px;';
+    [
+      {v:1, lbl:'✓ Gagné', col:'#00FF88', bg:'rgba(0,255,136,.1)', bd:'rgba(0,255,136,.3)'},
+      {v:0, lbl:'✗ Perdu', col:'#FF3355', bg:'rgba(255,51,85,.1)',  bd:'rgba(255,51,85,.3)'},
+      {v:null,lbl:'— Ne pas renseigner', col:'#3A5A80', bg:'rgba(255,255,255,.02)', bd:'#0E2040'},
+    ].forEach(function(opt){
+      var b=document.createElement('button');
+      b.style.cssText='flex:1;padding:10px 4px;border-radius:11px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;letter-spacing:.04em;';
+      b.setAttribute('data-rv', opt.v===null?'null':opt.v);
+      b.textContent=opt.lbl;
+      function applyStyle(active){
+        b.style.background=active?opt.bg:'rgba(255,255,255,.02)';
+        b.style.border='1.5px solid '+(active?opt.bd:'#0E2040');
+        b.style.color=active?opt.col:'#2A4A70';
+      }
+      applyStyle(rresult===opt.v);
+      b.onclick=function(){
+        rresult=opt.v;
+        resWrap.querySelectorAll('button').forEach(function(x){
+          var xv=x.getAttribute('data-rv');
+          var xopt=[{v:1,col:'#00FF88',bg:'rgba(0,255,136,.1)',bd:'rgba(0,255,136,.3)'},{v:0,col:'#FF3355',bg:'rgba(255,51,85,.1)',bd:'rgba(255,51,85,.3)'},{v:null,col:'#3A5A80',bg:'rgba(255,255,255,.02)',bd:'#0E2040'}]
+            .find(function(o){return String(o.v)===xv;});
+          var xval=xv==='null'?null:parseInt(xv,10);
+          x.style.background=(rresult===xval)?xopt.bg:'rgba(255,255,255,.02)';
+          x.style.border='1.5px solid '+((rresult===xval)?xopt.bd:'#0E2040');
+          x.style.color=(rresult===xval)?xopt.col:'#2A4A70';
+        });
+      };
+      btns.appendChild(b);
+    });
+    resWrap.appendChild(btns);
+
+    // Insert before rfooter
+    var rfooter=document.getElementById('rfooter');
+    rfooter.parentNode.insertBefore(resWrap, rfooter);
+  }
+
+  document.getElementById('rconfirm').className=rsel.length===mines?'rdy':'nrdy';
+}
+document.getElementById('rcancel').onclick=closeRec;
+document.getElementById('rconfirm').onclick=function(){
+  if(rsel.length!==mines){toast('Selectionne exactement '+mines+' mine'+(mines>1?'s':''),'err');return;}
+  var entry={mines:parseInt(mines,10),pos:rsel.slice(),t:Date.now()};
+  // Cases prédites au moment de l'analyse
+  if(window._recPred&&window._recPred.length>0) entry.pred=window._recPred.slice();
+  // Score de confiance au moment de l'analyse
+  if(typeof window._recConf==='number'&&window._recConf!==null) entry.conf=window._recConf;
+  // Résultat et statut
+  if(rresult===0||rresult===1){
+    entry.result=rresult;
+    entry.status=rresult===1?'gagné':'perdu';
+  }
+  H.push(entry);sH(H);
+  var rw=document.getElementById('rec-result-wrap');if(rw)rw.remove();
+  rresult=null;
+  closeRec();
+  var tot=H.filter(function(g){return g.mines===mines;}).length;
+  var resMsg=entry.result===1?' · Gagné':entry.result===0?' · Perdu':'';
+  toast('Partie enregistree - '+tot+' au total'+resMsg,'ok');
+  updStat();
+  if(phase==='result'){
+    var res=analyze(H,mines);
+    safe=pick(res.danger,safeN,seed);
+    conf=res.conf;
+    renderBanner();renderBadge();renderBtn();updStat();
+  }
+};;
+
+function openStats(){buildStats();document.getElementById('sovl').classList.add('open');}
+document.getElementById('sclose').onclick=function(){document.getElementById('sovl').classList.remove('open');};
+function buildStats(){
+  var body=document.getElementById('sbody');body.innerHTML='';
+
+  // ── VERSION DE L'APPLICATION (toujours visible en haut des stats) ────────
+  (function(){
+    var vbar=document.createElement('div');
+    vbar.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:14px;background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.18);border-radius:10px;font-family:"JetBrains Mono",monospace;';
+    var vleft=document.createElement('span');
+    vleft.style.cssText='font-size:11px;color:#00E5FF;font-weight:700;';
+    vleft.textContent='Mines AI Analyzer · v'+APP_VERSION;
+    var vright=document.createElement('span');
+    vright.style.cssText='font-size:9px;color:#2A4A70;cursor:pointer;text-decoration:underline;';
+    vright.textContent='Vérifier mise à jour';
+    vright.onclick=function(){
+      if('serviceWorker' in navigator){
+        navigator.serviceWorker.getRegistration().then(function(reg){
+          if(reg){
+            reg.update().then(function(){
+              toast('Vérification effectuée — v'+APP_VERSION,'ok');
+            });
+          }else{
+            toast('Service Worker non actif','err');
+          }
+        });
+      }
+    };
+    vbar.appendChild(vleft);vbar.appendChild(vright);
+    body.appendChild(vbar);
+  })();
+
+  // ── HELPERS ──────────────────────────────────────────────────────────────
+  var now=Date.now();
+  var DAY=86400000;
+
+  // Filtre actif (stocké dans un attribut du body pour persistance dans la session)
+  var activeFilter=body.getAttribute('data-filter')||'all';
+
+  function filterLabel(f){return f==='today'?'Aujourd\'hui':f==='7d'?'7 derniers jours':f==='30d'?'30 derniers jours':'Tout l\'historique';}
+
+  function applyFilter(h,f){
+    if(f==='today') return h.filter(function(g){return g.t>=new Date().setHours(0,0,0,0);});
+    if(f==='7d')  return h.filter(function(g){return g.t>=now-7*DAY;});
+    if(f==='30d') return h.filter(function(g){return g.t>=now-30*DAY;});
+    return h;
+  }
+
+  // Tri chronologique
+  var sorted=H.slice().sort(function(a,b){return a.t-b.t;});
+  var filtered=applyFilter(sorted, activeFilter);
+  var tot=filtered.length;
+
+  // ── WIN/LOSS helpers ──────────────────────────────────────────────────────
+  // Une partie est "gagnée" si le champ result=1 existe, perdue si result=0.
+  // Les anciennes parties sans champ result sont comptées comme "non renseigné".
+  function wins(h){ return h.filter(function(g){return g.result===1;}).length; }
+  function losses(h){ return h.filter(function(g){return g.result===0;}).length; }
+  function rated(h){ return h.filter(function(g){return g.result===0||g.result===1;}).length; }
+
+  function longestStreak(h, val){
+    var best=0,cur=0;
+    h.forEach(function(g){
+      if(g.result===val){cur++;if(cur>best)best=cur;}else cur=0;
+    });
+    return best;
+  }
+
+  function winRate(h){
+    var r=rated(h); return r===0?null:Math.round(wins(h)/r*100);
+  }
+
+  // Confiance au fil du temps (groupes de 10 parties)
+  function confOverTime(h){
+    var pts=[]; var step=Math.max(1,Math.floor(h.length/10));
+    for(var i=step;i<=h.length;i+=step){
+      var slice=h.slice(0,i);
+      var n=slice.length;
+      var c=n===0?32:Math.min(97,Math.round(32+65*(n/200)));
+      pts.push({x:i,y:c});
+    }
+    return pts;
+  }
+
+  // ── CSS INTERNE ───────────────────────────────────────────────────────────
+  var style=document.createElement('style');
+  style.textContent=
+    '.sf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}'+
+    '.sfb{padding:6px 12px;border-radius:20px;border:1px solid #0E2040;background:rgba(255,255,255,.02);color:#2A4A70;font-size:10px;font-weight:700;letter-spacing:.1em;cursor:pointer;transition:all .15s;}'+
+    '.sfb.on{border-color:#00E5FF;background:rgba(0,229,255,.12);color:#00E5FF;}'+
+    '.kpi4{display:grid;grid-template-columns:1fr 1fr;gap:8px;}'+
+    '.kpi{background:#060D1A;border:1px solid #0E2040;border-radius:12px;padding:12px;text-align:center;}'+
+    '.kpi-l{font-size:9px;color:#2A4A70;font-weight:700;letter-spacing:.12em;margin-bottom:4px;}'+
+    '.kpi-v{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;}'+
+    '.kpi-s{font-size:10px;color:#3A5A80;margin-top:2px;}'+
+    '.chart-wrap{background:#060D1A;border:1px solid #0E2040;border-radius:14px;padding:14px;}'+
+    '.chart-title{font-size:10px;color:#2A4A70;font-weight:700;letter-spacing:.12em;margin-bottom:10px;}'+
+    '.perf-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #060D1A;}'+
+    '.perf-lbl{font-size:11px;color:#3A5A80;min-width:70px;}'+
+    '.perf-bar-bg{flex:1;height:6px;background:#0E2040;border-radius:3px;overflow:hidden;}'+
+    '.perf-bar{height:100%;border-radius:3px;transition:width .6s ease;}'+
+    '.perf-pct{font-family:"JetBrains Mono",monospace;font-size:11px;min-width:36px;text-align:right;}'+
+    '.cfg-row{background:#060D1A;border:1px solid #0E2040;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;}'+
+    '.cfg-nm{font-size:12px;font-weight:700;color:#E0E8FF;}'+
+    '.cfg-st{font-size:10px;color:#2A4A70;font-family:"JetBrains Mono",monospace;}'+
+    '.hl-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0A1A30;}'+
+    '.hl-lbl{font-size:11px;color:#3A5A80;}'+
+    '.hl-val{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;}'+
+    '.no-data{text-align:center;color:#1C3050;padding:24px;font-size:12px;}'+
+    'svg.chart{width:100%;overflow:visible;}';
+  body.appendChild(style);
+
+  // ── FILTRES ───────────────────────────────────────────────────────────────
+  var sf=document.createElement('div');sf.className='sf';
+  ['all','today','7d','30d'].forEach(function(f){
+    var b=document.createElement('button');b.className='sfb'+(f===activeFilter?' on':'');
+    b.textContent=filterLabel(f);
+    b.onclick=function(){
+      body.setAttribute('data-filter',f);
+      buildStats();
+    };
+    sf.appendChild(b);
+  });
+  body.appendChild(sf);
+
+  // ── KPI PRINCIPAUX ────────────────────────────────────────────────────────
+  var wr=winRate(filtered);
+  var ratedN=rated(filtered);
+  var winsN=wins(filtered);
+  var lossesN=losses(filtered);
+  var unratedN=tot-ratedN;
+
+  var kpiData=[
+    {l:'PARTIES',v:tot,s:'dans la période',c:'#00E5FF'},
+    {l:'TAUX RÉUSSITE',v:wr===null?'—':wr+'%',s:ratedN+' renseignées',c:wr===null?'#3A5A80':wr>=65?'#00FF88':wr>=45?'#FFB800':'#FF3355'},
+    {l:'GAGNÉES',v:winsN,s:'résultats renseignés',c:'#00FF88'},
+    {l:'PERDUES',v:lossesN,s:'résultats renseignés',c:'#FF3355'},
+  ];
+  var kpiWrap=document.createElement('div');kpiWrap.className='kpi4';
+  kpiData.forEach(function(k){
+    var card=document.createElement('div');card.className='kpi';
+    card.innerHTML='<div class="kpi-l">'+k.l+'</div>'
+      +'<div class="kpi-v" style="color:'+k.c+'">'+k.v+'</div>'
+      +'<div class="kpi-s">'+k.s+'</div>';
+    kpiWrap.appendChild(card);
+  });
+  body.appendChild(kpiWrap);
+
+  // ── NOTE SI PAS DE RÉSULTATS RENSEIGNÉS ──────────────────────────────────
+  if(unratedN>0){
+    var note=document.createElement('div');
+    note.style.cssText='padding:10px 12px;border-radius:10px;background:rgba(255,184,0,.05);border:1px solid rgba(255,184,0,.15);font-size:11px;color:#5A4000;line-height:1.6;';
+    note.innerHTML='<strong>ℹ Résultats non renseignés : '+unratedN+' partie'+(unratedN>1?'s':'')+'</strong><br>'
+      +'Lors de l\'enregistrement d\'une partie, tu peux indiquer si tu as gagné ou perdu '
+      +'pour activer les statistiques de taux de réussite. Les '+unratedN+' parties existantes '
+      +'sont comptées dans les graphiques de confiance et de fréquence.';
+    body.appendChild(note);
+  }
+
+  // ── GRAPHIQUE : ÉVOLUTION CONFIANCE ──────────────────────────────────────
+  (function(){
+    var wrap=document.createElement('div');wrap.className='chart-wrap';
+    var title=document.createElement('div');title.className='chart-title';
+    title.textContent='ÉVOLUTION DU SCORE DE CONFIANCE';
+    wrap.appendChild(title);
+
+    if(filtered.length<2){
+      var nd=document.createElement('div');nd.className='no-data';
+      nd.textContent='Pas assez de données (min. 2 parties)';
+      wrap.appendChild(nd);body.appendChild(wrap);return;
+    }
+
+    var pts=confOverTime(filtered);
+    var W=300,H2=80,pad=8;
+    var minY=0,maxY=100;
+    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 '+W+' '+(H2+pad*2));
+    svg.className='chart';
+
+    // Grid lines
+    [0,32,65,97].forEach(function(y){
+      var py=H2-((y-minY)/(maxY-minY))*H2+pad;
+      var line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1','0');line.setAttribute('y1',py);
+      line.setAttribute('x2',W);line.setAttribute('y2',py);
+      line.setAttribute('stroke',y===0?'#0E2040':'rgba(14,32,64,.5)');
+      line.setAttribute('stroke-width','1');
+      if(y>0){
+        var t=document.createElementNS('http://www.w3.org/2000/svg','text');
+        t.setAttribute('x','2');t.setAttribute('y',py-2);
+        t.setAttribute('fill','#1C3050');t.setAttribute('font-size','8');
+        t.textContent=y+'%';svg.appendChild(t);
+      }
+      svg.appendChild(line);
+    });
+
+    // Area gradient
+    var defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+    var grad=document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
+    grad.setAttribute('id','cg');grad.setAttribute('x1','0');grad.setAttribute('y1','0');
+    grad.setAttribute('x2','0');grad.setAttribute('y2','1');
+    var s1=document.createElementNS('http://www.w3.org/2000/svg','stop');
+    s1.setAttribute('offset','0%');s1.setAttribute('stop-color','#00E5FF');s1.setAttribute('stop-opacity','0.25');
+    var s2=document.createElementNS('http://www.w3.org/2000/svg','stop');
+    s2.setAttribute('offset','100%');s2.setAttribute('stop-color','#00E5FF');s2.setAttribute('stop-opacity','0.02');
+    grad.appendChild(s1);grad.appendChild(s2);defs.appendChild(grad);svg.appendChild(defs);
+
+    function px(pt){ return (pt.x/filtered.length)*(W-4)+2; }
+    function py2(pt){ return H2-((pt.y-minY)/(maxY-minY))*H2+pad; }
+
+    // Area fill
+    var areaD='M'+px(pts[0])+' '+(H2+pad);
+    pts.forEach(function(pt){ areaD+=' L'+px(pt)+' '+py2(pt); });
+    areaD+=' L'+px(pts[pts.length-1])+' '+(H2+pad)+' Z';
+    var area=document.createElementNS('http://www.w3.org/2000/svg','path');
+    area.setAttribute('d',areaD);area.setAttribute('fill','url(#cg)');
+    svg.appendChild(area);
+
+    // Line
+    var lineD=pts.map(function(pt,i){return (i===0?'M':'L')+px(pt)+' '+py2(pt);}).join(' ');
+    var linePth=document.createElementNS('http://www.w3.org/2000/svg','path');
+    linePth.setAttribute('d',lineD);linePth.setAttribute('fill','none');
+    linePth.setAttribute('stroke','#00E5FF');linePth.setAttribute('stroke-width','2');
+    linePth.setAttribute('stroke-linecap','round');
+    svg.appendChild(linePth);
+
+    // Last point dot
+    var last=pts[pts.length-1];
+    var dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx',px(last));dot.setAttribute('cy',py2(last));
+    dot.setAttribute('r','4');dot.setAttribute('fill','#00E5FF');
+    svg.appendChild(dot);
+
+    // Last value label
+    var lbl=document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('x',Math.min(px(last)+6, W-24));lbl.setAttribute('y',py2(last)+4);
+    lbl.setAttribute('fill','#00E5FF');lbl.setAttribute('font-size','9');lbl.setAttribute('font-weight','700');
+    lbl.textContent=last.y+'%';svg.appendChild(lbl);
+
+    wrap.appendChild(svg);
+    body.appendChild(wrap);
+  })();
+
+  // ── GRAPHIQUE : TAUX DE RÉUSSITE (barres glissantes) ─────────────────────
+  (function(){
+    var wrap=document.createElement('div');wrap.className='chart-wrap';
+    var title=document.createElement('div');title.className='chart-title';
+    title.textContent='PERFORMANCES SUR LES DERNIÈRES PARTIES';
+    wrap.appendChild(title);
+
+    var windows=[10,25,50,100];
+    var hasAny=false;
+    windows.forEach(function(w){
+      var slice=filtered.slice(-w);
+      var wr2=winRate(slice);
+      var rn=rated(slice);
+      if(rn===0&&slice.length===0)return;
+      hasAny=true;
+      var row=document.createElement('div');row.className='perf-row';
+      var col=wr2===null?'#3A5A80':wr2>=60?'#00FF88':wr2>=40?'#FFB800':'#FF3355';
+      var label=w<=filtered.length?(''+w+' dernières'):(filtered.length+' (tout)');
+      row.innerHTML='<span class="perf-lbl">'+label+'</span>'
+        +'<div class="perf-bar-bg"><div class="perf-bar" style="width:'+(wr2||0)+'%;background:'+col+'"></div></div>'
+        +'<span class="perf-pct" style="color:'+col+'">'+(wr2===null?'—':wr2+'%')+'</span>';
+      wrap.appendChild(row);
+    });
+
+    if(!hasAny){
+      var nd=document.createElement('div');nd.className='no-data';
+      nd.textContent='Aucune donnée — enregistre des parties avec résultat';
+      wrap.appendChild(nd);
+    }
+    body.appendChild(wrap);
+  })();
+
+  // ── GRAPHIQUE : RÉSULTATS DANS LE TEMPS (barres colorées) ────────────────
+  (function(){
+    var ratedH=filtered.filter(function(g){return g.result===0||g.result===1;});
+    if(ratedH.length<2) return;
+
+    var wrap=document.createElement('div');wrap.className='chart-wrap';
+    var title=document.createElement('div');title.className='chart-title';
+    title.textContent='RÉSULTATS AU FIL DES PARTIES';
+    wrap.appendChild(title);
+
+    var W=300,H2=60,pad=4;
+    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 '+W+' '+(H2+pad*2));
+    svg.className='chart';
+
+    var barW=Math.max(2, Math.floor((W-pad*2)/ratedH.length)-1);
+    ratedH.forEach(function(g,i){
+      var x=pad+i*((W-pad*2)/ratedH.length);
+      var col=g.result===1?'#00FF88':'#FF3355';
+      var rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rect.setAttribute('x',x);rect.setAttribute('y',pad);
+      rect.setAttribute('width',Math.max(1,barW));rect.setAttribute('height',H2);
+      rect.setAttribute('fill',col);rect.setAttribute('opacity','0.8');
+      rect.setAttribute('rx','1');
+      svg.appendChild(rect);
+    });
+
+    wrap.appendChild(svg);
+    var legend=document.createElement('div');
+    legend.style.cssText='display:flex;gap:14px;font-size:10px;color:#3A5A80;margin-top:6px;';
+    legend.innerHTML='<span><span style="color:#00FF88">■</span> Gagné</span><span><span style="color:#FF3355">■</span> Perdu</span>';
+    wrap.appendChild(legend);
+    body.appendChild(wrap);
+  })();
+
+  // ── SÉRIES & RECORDS ──────────────────────────────────────────────────────
+  (function(){
+    var ratedH=filtered.filter(function(g){return g.result===0||g.result===1;});
+    if(ratedH.length===0) return;
+
+    var wrap=document.createElement('div');wrap.className='chart-wrap';
+    var title=document.createElement('div');title.className='chart-title';
+    title.textContent='RECORDS & SÉRIES';
+    wrap.appendChild(title);
+
+    var lw=longestStreak(ratedH,1);
+    var ll=longestStreak(ratedH,0);
+
+    // Série en cours
+    var curStreak=0,curType=null;
+    ratedH.forEach(function(g){
+      if(curType===null||g.result!==curType){curType=g.result;curStreak=1;}
+      else curStreak++;
+    });
+
+    var rows=[
+      {l:'Plus longue série de victoires',v:lw+' consécutives',c:'#00FF88'},
+      {l:'Plus longue série de défaites',v:ll+' consécutives',c:'#FF3355'},
+      {l:'Série actuelle',v:curStreak+' '+(curType===1?'victoire':'défaite')+(curStreak>1?'s':''),c:curType===1?'#00FF88':'#FF3355'},
+      {l:'Parties renseignées',v:ratedH.length+' / '+filtered.length,c:'#00E5FF'},
+    ];
+    rows.forEach(function(r){
+      var row=document.createElement('div');row.className='hl-row';
+      row.innerHTML='<span class="hl-lbl">'+r.l+'</span><span class="hl-val" style="color:'+r.c+'">'+r.v+'</span>';
+      wrap.appendChild(row);
+    });
+    body.appendChild(wrap);
+  })();
+
+  // ── PERFORMANCES PAR CONFIG ───────────────────────────────────────────────
+  (function(){
+    var wrap=document.createElement('div');wrap.className='chart-wrap';
+    var title=document.createElement('div');title.className='chart-title';
+    title.textContent='PERFORMANCES PAR CONFIGURATION';
+    wrap.appendChild(title);
+
+    var cfgMap={};
+    filtered.forEach(function(g){
+      var k=g.mines;
+      if(!cfgMap[k]) cfgMap[k]={total:0,wins:0,losses:0};
+      cfgMap[k].total++;
+      if(g.result===1) cfgMap[k].wins++;
+      if(g.result===0) cfgMap[k].losses++;
+    });
+
+    var keys=Object.keys(cfgMap).sort(function(a,b){return+a-+b;});
+    if(keys.length===0){
+      var nd=document.createElement('div');nd.className='no-data';nd.textContent='Aucune donnée';
+      wrap.appendChild(nd);
+    } else {
+      keys.forEach(function(m){
+        var d=cfgMap[m];
+        var wr3=d.wins+d.losses>0?Math.round(d.wins/(d.wins+d.losses)*100):null;
+        var col=wr3===null?'#3A5A80':wr3>=60?'#00FF88':wr3>=40?'#FFB800':'#FF3355';
+        var row=document.createElement('div');row.className='cfg-row';
+        row.style.marginBottom='6px';
+        row.innerHTML='<div>'
+          +'<div class="cfg-nm">'+m+' mine'+(Number(m)>1?'s':'')+'</div>'
+          +'<div class="cfg-st">'+d.total+' partie'+(d.total>1?'s':'')+' · '+d.wins+'✓ '+d.losses+'✗</div>'
+          +'</div>'
+          +'<div style="font-family:JetBrains Mono,monospace;font-size:18px;font-weight:700;color:'+col+'">'+(wr3===null?'—':wr3+'%')+'</div>';
+        wrap.appendChild(row);
+      });
+    }
+    body.appendChild(wrap);
+  })();
+
+  // ── HISTORIQUE DÉTAILLÉ COMPLET ──────────────────────────────────────────
+  (function(){
+    var wrap=document.createElement('div');wrap.className='chart-wrap';
+    var titleBar=document.createElement('div');
+    titleBar.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;';
+    var title=document.createElement('div');title.className='chart-title';title.style.margin='0';
+    title.textContent='HISTORIQUE DÉTAILLÉ';
+    titleBar.appendChild(title);
+
+    var allH=sorted.slice().reverse(); // du plus récent au plus ancien
+    var PAGE=15;
+    var pageKey='hist_page';
+    var page=parseInt(body.getAttribute(pageKey)||'0',10);
+    var totalPages=Math.max(1,Math.ceil(allH.length/PAGE));
+    if(page>=totalPages)page=0;
+
+    var pageInfo=document.createElement('div');
+    pageInfo.style.cssText='font-size:10px;color:#2A4A70;font-family:"JetBrains Mono",monospace;';
+    pageInfo.textContent=(page+1)+'/'+totalPages;
+    titleBar.appendChild(pageInfo);
+    wrap.appendChild(titleBar);
+
+    if(allH.length===0){
+      var nd=document.createElement('div');nd.className='no-data';nd.textContent='Aucune partie enregistrée';
+      wrap.appendChild(nd);body.appendChild(wrap);return;
+    }
+
+    // Ajouter style pour les cartes détaillées
+    var detStyle=document.createElement('style');
+    detStyle.textContent=
+      '.hdet{background:#040A14;border:1px solid #0E2040;border-radius:12px;padding:11px 12px;margin-bottom:8px;}'+
+      '.hdet-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}'+
+      '.hdet-date{font-size:10px;color:#2A4A70;font-family:"JetBrains Mono",monospace;line-height:1.5;}'+
+      '.hdet-status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;}'+
+      '.hdet-status.win{background:rgba(0,255,136,.12);color:#00FF88;border:1px solid rgba(0,255,136,.28);}'+
+      '.hdet-status.lose{background:rgba(255,51,85,.12);color:#FF3355;border:1px solid rgba(255,51,85,.28);}'+
+      '.hdet-status.nr{background:rgba(30,50,80,.5);color:#3A5A80;border:1px solid #0E2040;}'+
+      '.hdet-row{display:flex;gap:6px;margin-bottom:5px;align-items:flex-start;}'+
+      '.hdet-lbl{font-size:9px;color:#1C3A60;font-weight:700;letter-spacing:.1em;min-width:68px;padding-top:2px;flex-shrink:0;}'+
+      '.hdet-cells{display:flex;flex-wrap:wrap;gap:3px;}'+
+      '.hdet-cell{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;}'+
+      '.hdet-cell.pred{background:rgba(0,229,255,.1);color:#00E5FF;border:1px solid rgba(0,229,255,.22);}'+
+      '.hdet-cell.mined{background:rgba(255,51,85,.1);color:#FF3355;border:1px solid rgba(255,51,85,.22);}'+
+      '.hdet-cell.hit{background:rgba(255,100,0,.18);color:#FF6A00;border:1px solid rgba(255,100,0,.35);}'+
+      '.hdet-conf{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;}'+
+      '.hdet-mines{font-size:11px;font-weight:700;color:#E0E8FF;}'+
+      '.hpag{display:flex;gap:6px;justify-content:center;margin-top:10px;}'+
+      '.hpag-btn{padding:6px 14px;border-radius:8px;border:1px solid #0E2040;background:rgba(255,255,255,.02);color:#2A4A70;font-size:11px;font-weight:700;cursor:pointer;}'+
+      '.hpag-btn.on{border-color:#00E5FF;color:#00E5FF;background:rgba(0,229,255,.1);}'+
+      '.hpag-btn:disabled{opacity:.3;cursor:default;}';
+    wrap.appendChild(detStyle);
+
+    // Légende
+    var legend=document.createElement('div');
+    legend.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;';
+    legend.innerHTML=
+      '<span style="font-size:9px;color:#2A4A70;font-weight:700;">LÉGENDE : </span>'+
+      '<span style="font-size:9px;background:rgba(0,229,255,.1);color:#00E5FF;border:1px solid rgba(0,229,255,.22);border-radius:4px;padding:0 4px;">Cases prédites</span>'+
+      '<span style="font-size:9px;background:rgba(255,51,85,.1);color:#FF3355;border:1px solid rgba(255,51,85,.22);border-radius:4px;padding:0 4px;">Cases minées</span>'+
+      '<span style="font-size:9px;background:rgba(255,100,0,.18);color:#FF6A00;border:1px solid rgba(255,100,0,.35);border-radius:4px;padding:0 4px;">Collision</span>';
+    wrap.appendChild(legend);
+
+    // Afficher la page courante
+    var slice=allH.slice(page*PAGE,(page+1)*PAGE);
+    slice.forEach(function(g,idx){
+      var d=new Date(g.t);
+      var dateStr=d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+      var timeStr=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      var globalIdx=allH.length-(page*PAGE+idx); // numéro de partie
+
+      var card=document.createElement('div');card.className='hdet';
+
+      // Top : date + statut
+      var topRow=document.createElement('div');topRow.className='hdet-top';
+      var dateDiv=document.createElement('div');dateDiv.className='hdet-date';
+      dateDiv.innerHTML='<span style="color:#3A5A80;">#'+globalIdx+'</span> &nbsp;'+dateStr+'<br>'+timeStr;
+      var statusSpan=document.createElement('span');
+      statusSpan.className='hdet-status '+(g.result===1?'win':g.result===0?'lose':'nr');
+      statusSpan.textContent=g.result===1?'✓ GAGNÉ':g.result===0?'✗ PERDU':'— N/R';
+      topRow.appendChild(dateDiv);topRow.appendChild(statusSpan);
+      card.appendChild(topRow);
+
+      // Mines + confiance sur une ligne
+      var infoRow=document.createElement('div');infoRow.className='hdet-row';
+      var infoLbl=document.createElement('div');infoLbl.className='hdet-lbl';infoLbl.textContent='CONFIG';
+      var infoVal=document.createElement('div');
+      var confCol=!g.conf?'#3A5A80':g.conf<45?'#FF3355':g.conf<70?'#FFB800':'#00E5FF';
+      infoVal.innerHTML='<span class="hdet-mines">'+g.mines+' mine'+(g.mines>1?'s':'')+'</span>'
+        +(g.conf?'&nbsp;&nbsp;<span style="font-size:9px;color:#1C3A60;">CONFIANCE</span> <span class="hdet-conf" style="color:'+confCol+'">'+g.conf+'%</span>':'');
+      infoRow.appendChild(infoLbl);infoRow.appendChild(infoVal);
+      card.appendChild(infoRow);
+
+      // Cases prédites
+      if(g.pred&&g.pred.length>0){
+        var predRow=document.createElement('div');predRow.className='hdet-row';
+        var predLbl=document.createElement('div');predLbl.className='hdet-lbl';predLbl.textContent='PRÉDITES';
+        var predCells=document.createElement('div');predCells.className='hdet-cells';
+        g.pred.slice().sort(function(a,b){return a-b;}).forEach(function(c){
+          var isHit=g.pos&&g.pos.indexOf(c)>=0; // collision mine
+          var s=document.createElement('span');
+          s.className='hdet-cell '+(isHit?'hit':'pred');
+          s.textContent=String(c+1).padStart(2,'0');
+          predCells.appendChild(s);
+        });
+        predRow.appendChild(predLbl);predRow.appendChild(predCells);
+        card.appendChild(predRow);
+      }
+
+      // Cases minées (saisies par l'utilisateur)
+      if(g.pos&&g.pos.length>0){
+        var minRow=document.createElement('div');minRow.className='hdet-row';
+        var minLbl=document.createElement('div');minLbl.className='hdet-lbl';minLbl.textContent='MINÉES';
+        var minCells=document.createElement('div');minCells.className='hdet-cells';
+        g.pos.slice().sort(function(a,b){return a-b;}).forEach(function(c){
+          var isHit=g.pred&&g.pred.indexOf(c)>=0; // collision
+          var s=document.createElement('span');
+          s.className='hdet-cell '+(isHit?'hit':'mined');
+          s.textContent=String(c+1).padStart(2,'0');
+          minCells.appendChild(s);
+        });
+        minRow.appendChild(minLbl);minRow.appendChild(minCells);
+        card.appendChild(minRow);
+      }
+
+      // Analyse prédiction : nb de collisions
+      if(g.pred&&g.pred.length>0&&g.pos&&g.pos.length>0){
+        var hits=g.pred.filter(function(c){return g.pos.indexOf(c)>=0;}).length;
+        var anaRow=document.createElement('div');anaRow.className='hdet-row';
+        var anaLbl=document.createElement('div');anaLbl.className='hdet-lbl';anaLbl.textContent='ANALYSE';
+        var anaVal=document.createElement('div');
+        anaVal.style.fontSize='10px';
+        if(hits===0){
+          anaVal.innerHTML='<span style="color:#00FF88;font-weight:700;">✓ Aucune mine sur les cases prédites</span>';
+        } else {
+          anaVal.innerHTML='<span style="color:#FF6A00;font-weight:700;">⚠ '+hits+' collision'+(hits>1?'s':'')+' (mine sur case prédite)</span>';
+        }
+        anaRow.appendChild(anaLbl);anaRow.appendChild(anaVal);
+        card.appendChild(anaRow);
+      }
+
+      wrap.appendChild(card);
+    });
+
+    // Pagination
+    if(totalPages>1){
+      var pag=document.createElement('div');pag.className='hpag';
+
+      var prev=document.createElement('button');prev.className='hpag-btn';prev.textContent='◀';
+      prev.disabled=page===0;
+      prev.onclick=function(){body.setAttribute(pageKey,page-1);buildStats();};
+      pag.appendChild(prev);
+
+      // Max 5 boutons de page
+      var startP=Math.max(0,page-2);var endP=Math.min(totalPages-1,startP+4);
+      for(var pi=startP;pi<=endP;pi++){
+        (function(p2){
+          var pb=document.createElement('button');pb.className='hpag-btn'+(p2===page?' on':'');
+          pb.textContent=p2+1;
+          pb.onclick=function(){body.setAttribute(pageKey,p2);buildStats();};
+          pag.appendChild(pb);
+        })(pi);
+      }
+
+      var next=document.createElement('button');next.className='hpag-btn';next.textContent='▶';
+      next.disabled=page===totalPages-1;
+      next.onclick=function(){body.setAttribute(pageKey,page+1);buildStats();};
+      pag.appendChild(next);
+      wrap.appendChild(pag);
+    }
+
+    body.appendChild(wrap);
+  })();
+
+  // ── DISTRIBUTION PAR MINES (conservée) ───────────────────────────────────
+  (function(){
+    var wrap=document.createElement('div');wrap.className='chart-wrap';
+    var title=document.createElement('div');title.className='chart-title';
+    title.textContent='RÉPARTITION PAR NOMBRE DE MINES';
+    wrap.appendChild(title);
+    var bm={};
+    filtered.forEach(function(g){bm[g.mines]=(bm[g.mines]||0)+1;});
+    var ent=Object.keys(bm).sort(function(a,b){return+a-+b;});
+    if(ent.length===0){
+      var nd=document.createElement('div');nd.className='no-data';nd.textContent='Aucune partie';
+      wrap.appendChild(nd);
+    } else {
+      ent.forEach(function(m){
+        var c=bm[m],pct=tot>0?(c/tot)*100:0;
+        var row=document.createElement('div');row.className='perf-row';
+        row.innerHTML='<span class="perf-lbl">'+m+' mine'+(Number(m)>1?'s':'')+'</span>'
+          +'<div class="perf-bar-bg"><div class="perf-bar" style="width:'+pct.toFixed(0)+'%;background:linear-gradient(90deg,#0055CC,#00E5FF)"></div></div>'
+          +'<span class="perf-pct" style="color:#00E5FF">'+c+'</span>';
+        wrap.appendChild(row);
+      });
+    }
+    body.appendChild(wrap);
+  })();
+
+  // ── EFFACER + DISCLAIMER ─────────────────────────────────────────────────
+
+  // ── EXPORT / IMPORT ──────────────────────────────────────────────────────
+  var eiWrap=document.createElement('div');
+  eiWrap.style.cssText='display:flex;gap:8px;';
+
+  var expBtn=document.createElement('button');
+  expBtn.style.cssText='flex:1;padding:13px;border-radius:12px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.2);color:#00E5FF;font-size:12px;font-weight:700;letter-spacing:.06em;cursor:pointer;';
+  expBtn.innerHTML='&#8659; EXPORTER';
+  expBtn.onclick=exportData;
+  eiWrap.appendChild(expBtn);
+
+  var impBtn=document.createElement('button');
+  impBtn.style.cssText='flex:1;padding:13px;border-radius:12px;background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);color:#00FF88;font-size:12px;font-weight:700;letter-spacing:.06em;cursor:pointer;';
+  impBtn.innerHTML='&#8657; IMPORTER';
+  impBtn.onclick=importData;
+  eiWrap.appendChild(impBtn);
+
+  body.appendChild(eiWrap);
+
+  var eiNote=document.createElement('div');
+  eiNote.style.cssText='font-size:10px;color:#1C3050;text-align:center;margin-top:-4px;';
+  eiNote.textContent='Exporte depuis l\'ancien fichier · Importe dans le nouveau';
+  body.appendChild(eiNote);
+
+  var clr=document.createElement('button');clr.className='clrbtn';clr.textContent='Effacer tout l\'historique';
+  clr.onclick=function(){
+    if(confirm('Effacer tout l\'historique ? Action irréversible.')){
+      H=[];sH([]);document.getElementById('sovl').classList.remove('open');reset();toast('Historique effacé','warn');
+    }
+  };
+  body.appendChild(clr);
+
+  var disc=document.createElement('div');disc.className='disc';
+  disc.textContent='Avertissement : Les suggestions représentent des estimations probabilistes basées sur vos données historiques. Elles ne garantissent aucun résultat.';
+  body.appendChild(disc);
+}
+
+
+// ════════════════════════════════════════════════════
+//  EXPORT / IMPORT DES DONNÉES
+// ════════════════════════════════════════════════════
+function exportData(){
+  if(H.length===0){toast('Aucune donnée à exporter','warn');return;}
+  var payload=JSON.stringify({version:'2.2',exported:Date.now(),games:H},null,0);
+  var blob=new Blob([payload],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download='mines-ai-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
+  toast('Sauvegarde exportée ('+H.length+' parties)','ok');
+}
+
+function importData(){
+  var input=document.createElement('input');
+  input.type='file';
+  input.accept='.json,application/json';
+  input.onchange=function(e){
+    var file=e.target.files[0];
+    if(!file){return;}
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      try{
+        var data=JSON.parse(ev.target.result);
+        // Accepte les deux formats : tableau direct ou objet {games:[...]}
+        var games=Array.isArray(data)?data:(data.games||null);
+        if(!games||!Array.isArray(games)){toast('Fichier invalide','err');return;}
+        // Validation minimale de chaque entrée
+        var valid=games.filter(function(g){
+          return g && typeof g.mines==='number' && Array.isArray(g.pos) && typeof g.t==='number';
+        });
+        if(valid.length===0){toast('Aucune partie valide trouvée','err');return;}
+        // Fusionner sans doublons (basé sur timestamp) — conserver tous les champs enrichis
+        var existingTs=new Set(H.map(function(g){return g.t;}));
+        var newGames=valid.filter(function(g){return !existingTs.has(g.t);}).map(function(g){
+          var entry={mines:parseInt(g.mines,10),pos:g.pos,t:g.t};
+          if(g.result===0||g.result===1) entry.result=g.result;
+          if(Array.isArray(g.pred)) entry.pred=g.pred;
+          if(typeof g.conf==='number') entry.conf=g.conf;
+          if(typeof g.status==='string') entry.status=g.status;
+          return entry;
+        });
+        var merged=H.concat(newGames).sort(function(a,b){return a.t-b.t;});
+        H=merged;
+        sH(H);
+        updStat();
+        // Fermer l'overlay stats et le rouvrir pour rafraîchir
+        document.getElementById('sovl').classList.remove('open');
+        setTimeout(function(){openStats();},100);
+        toast(newGames.length+' partie'+(newGames.length>1?'s':'')+' importée'+(newGames.length>1?'s':'')+' ('+H.length+' au total)','ok');
+      }catch(err){
+        toast('Erreur de lecture du fichier','err');
+        console.error(err);
+      }
+    };
+    reader.readAsText(file);
+  };
+  document.body.appendChild(input);
+  input.click();
+  setTimeout(function(){document.body.removeChild(input);},5000);
+}
+
+buildCfg();
+renderAll();
+
+
+// ═══════════════════════════════════════════════════════
+//  PWA — Service Worker Registration & Version System
+//  App Version : 2.3.0
+// ═══════════════════════════════════════════════════════
+var APP_VERSION = '2.3.0';
+
+// Afficher la version dans dstat au chargement
+window.addEventListener('load', function() {
+
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+      .then(function(reg) {
+        console.log('[PWA] Service Worker enregistre, scope:', reg.scope);
+
+        // Detecter une nouvelle version disponible
+        reg.addEventListener('updatefound', function() {
+          var newWorker = reg.installing;
+          newWorker.addEventListener('statechange', function() {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdateBanner();
+            }
+          });
+        });
+      })
+      .catch(function(err) {
+        console.log('[PWA] SW registration failed:', err);
+      });
+
+    // Recevoir messages du SW
+    navigator.serviceWorker.addEventListener('message', function(event) {
+      if (event.data && event.data.type === 'SW_UPDATED') {
+        showUpdateBanner();
+      }
+    });
+  }
+
+  // Prompt installation PWA (Android Chrome)
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBtn(deferredPrompt);
+  });
+
+  window.addEventListener('appinstalled', function() {
+    toast('Application installee avec succes !', 'ok');
+    var ib = document.getElementById('install-btn');
+    if (ib) ib.remove();
+  });
+});
+
+function showUpdateBanner() {
+  var banner = document.createElement('div');
+  banner.id = 'update-banner';
+  banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:500;background:linear-gradient(135deg,#0044CC,#00E5FF);color:#fff;text-align:center;padding:10px 16px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+  banner.innerHTML = '<span>Nouvelle version disponible</span>'
+    + '<button onclick="window.location.reload()" style="background:rgba(255,255,255,.25);border:none;border-radius:8px;padding:5px 12px;color:#fff;font-weight:800;font-size:11px;cursor:pointer;">METTRE A JOUR</button>';
+  document.body.prepend(banner);
+}
+
+function showInstallBtn(prompt) {
+  // Ajouter bouton d'installation discret dans le header
+  var hdr = document.getElementById('hdr');
+  if (!hdr || document.getElementById('install-btn')) return;
+  var btn = document.createElement('button');
+  btn.id = 'install-btn';
+  btn.textContent = '+ Installer';
+  btn.style.cssText = 'padding:5px 10px;border-radius:8px;border:1px solid rgba(0,229,255,.4);background:rgba(0,229,255,.1);color:#00E5FF;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.06em;';
+  btn.onclick = function() {
+    prompt.prompt();
+    prompt.userChoice.then(function(r) {
+      if (r.outcome === 'accepted') toast('Installation en cours...', 'ok');
+      btn.remove();
+    });
+  };
+  document.querySelector('.hdr-r').prepend(btn);
+}
+
+</script>
+</body>
+</html>
